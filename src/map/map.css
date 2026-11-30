@@ -13,8 +13,8 @@
   font: 700 14px/20px var(--font);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: var(--tier-text);
-  background: var(--tier-mid);
+  color: var(--tier-3-fg);
+  background: var(--tier-3-bg);
   border: 2px solid #fff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
   cursor: pointer;
@@ -28,9 +28,11 @@
   border: 5px solid transparent;
   border-top-color: #fff;
 }
-.price-pin--cheap { background: var(--tier-cheap); }
-.price-pin--mid { background: var(--tier-mid); }
-.price-pin--expensive { background: var(--tier-expensive); }
+.price-pin--t1 { background: var(--tier-1-bg); color: var(--tier-1-fg); }
+.price-pin--t2 { background: var(--tier-2-bg); color: var(--tier-2-fg); }
+.price-pin--t3 { background: var(--tier-3-bg); color: var(--tier-3-fg); }
+.price-pin--t4 { background: var(--tier-4-bg); color: var(--tier-4-fg); }
+.price-pin--t5 { background: var(--tier-5-bg); color: var(--tier-5-fg); }
 .price-pin--selected {
   transform: scale(1.2);
   transform-origin: 50% 100%;
