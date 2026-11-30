@@ -9,7 +9,7 @@ function item(id: string, price: number, distanceKm: number | null, brand = 'TES
     station: makeStation({ id, brand, prices: { g95: price } }),
     price,
     distanceKm,
-    tier: 'mid',
+    tier: 't3',
     isCheapest: false,
     openState: 'unknown',
     favorite: false,
@@ -19,41 +19,106 @@ function item(id: string, price: number, distanceKm: number | null, brand = 'TES
 const ids = (items: StationListItem[]): string[] => items.map((i) => i.station.id);
 
 describe('makeTierFn', () => {
-  it('returns mid for every price when there are no prices', () => {
-    expect(makeTierFn([])(1.5)).toBe('mid');
+  it('returns t3 for every price when there are no prices', () => {
+    expect(makeTierFn([])(1.5)).toBe('t3');
   });
 
-  it('returns mid when all prices are equal', () => {
-    expect(makeTierFn([1.5, 1.5, 1.5])(1.5)).toBe('mid');
+  it('returns t3 for a single price', () => {
+    expect(makeTierFn([1.5])(1.5)).toBe('t3');
   });
 
-  it('classifies seven prices using quartile thresholds q1=1.2 and q2=1.4', () => {
+  it('returns t3 when all prices are equal, for in-range and out-of-range probes', () => {
+    const tier = makeTierFn([1.5, 1.5, 1.5]);
+    expect(tier(1.5)).toBe('t3');
+    expect(tier(1.2)).toBe('t3');
+    expect(tier(1.9)).toBe('t3');
+  });
+
+  it('classifies two prices as t1 and t5', () => {
+    const tier = makeTierFn([1, 2]);
+    expect(tier(1)).toBe('t1');
+    expect(tier(2)).toBe('t5');
+  });
+
+  it('classifies three prices as t1, t3 and t5', () => {
+    const tier = makeTierFn([1, 2, 3]);
+    expect(tier(1)).toBe('t1');
+    expect(tier(2)).toBe('t3');
+    expect(tier(3)).toBe('t5');
+  });
+
+  it('classifies four prices as t1, t2, t4 and t5', () => {
+    const tier = makeTierFn([1, 2, 3, 4]);
+    expect(tier(1)).toBe('t1');
+    expect(tier(2)).toBe('t2');
+    expect(tier(3)).toBe('t4');
+    expect(tier(4)).toBe('t5');
+  });
+
+  it('classifies five distinct prices as t1 through t5', () => {
+    const tier = makeTierFn([1, 2, 3, 4, 5]);
+    expect(tier(1)).toBe('t1');
+    expect(tier(2)).toBe('t2');
+    expect(tier(3)).toBe('t3');
+    expect(tier(4)).toBe('t4');
+    expect(tier(5)).toBe('t5');
+  });
+
+  it('spreads ten distinct prices into two per tier', () => {
+    const prices = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    const tier = makeTierFn(prices);
+    expect(prices.map((p) => tier(p))).toEqual([
+      't1', 't1', 't2', 't2', 't3', 't3', 't4', 't4', 't5', 't5',
+    ]);
+  });
+
+  it('classifies seven prices by quintile rank', () => {
     const tier = makeTierFn([1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6]);
-    expect(tier(1.0)).toBe('cheap');
-    expect(tier(1.2)).toBe('cheap');
-    expect(tier(1.3)).toBe('mid');
-    expect(tier(1.4)).toBe('mid');
-    expect(tier(1.5)).toBe('expensive');
-    expect(tier(1.6)).toBe('expensive');
+    expect(tier(1.0)).toBe('t1');
+    expect(tier(1.1)).toBe('t1');
+    expect(tier(1.2)).toBe('t2');
+    expect(tier(1.3)).toBe('t3');
+    expect(tier(1.4)).toBe('t3');
+    expect(tier(1.5)).toBe('t4');
+    expect(tier(1.6)).toBe('t5');
   });
 
   it('gives the same result for unsorted input and does not mutate the input', () => {
     const input = [1.6, 1.0, 1.4, 1.2, 1.5, 1.1, 1.3];
     const snapshot = [...input];
     const tier = makeTierFn(input);
-    expect(tier(1.0)).toBe('cheap');
-    expect(tier(1.2)).toBe('cheap');
-    expect(tier(1.3)).toBe('mid');
-    expect(tier(1.4)).toBe('mid');
-    expect(tier(1.5)).toBe('expensive');
-    expect(tier(1.6)).toBe('expensive');
+    expect(tier(1.0)).toBe('t1');
+    expect(tier(1.1)).toBe('t1');
+    expect(tier(1.2)).toBe('t2');
+    expect(tier(1.3)).toBe('t3');
+    expect(tier(1.4)).toBe('t3');
+    expect(tier(1.5)).toBe('t4');
+    expect(tier(1.6)).toBe('t5');
     expect(input).toEqual(snapshot);
   });
 
-  it('classifies two prices as cheap and expensive', () => {
-    const tier = makeTierFn([1, 2]);
-    expect(tier(1)).toBe('cheap');
-    expect(tier(2)).toBe('expensive');
+  it('gives equal prices the same tier as the lowest rank they share', () => {
+    const tier = makeTierFn([1, 1, 1, 2, 3, 4, 5]);
+    expect(tier(1)).toBe('t1');
+    expect(tier(2)).toBe('t3');
+    expect(tier(5)).toBe('t5');
+  });
+
+  it('puts a probe below the minimum in t1 and a probe above the maximum in t5', () => {
+    const tier = makeTierFn([1, 2, 3, 4, 5]);
+    expect(tier(0.5)).toBe('t1');
+    expect(tier(99)).toBe('t5');
+  });
+
+  it('never decreases the tier index as the price increases', () => {
+    const tier = makeTierFn([1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0]);
+    const probes = [0.5, 1.0, 1.05, 1.15, 1.25, 1.35, 1.45, 1.55, 1.65, 1.75, 1.85, 1.95, 2.0, 2.5];
+    const indexes = probes.map((p) => Number(tier(p).slice(1)));
+    for (let i = 1; i < indexes.length; i += 1) {
+      expect(indexes[i]).toBeGreaterThanOrEqual(indexes[i - 1]!);
+    }
+    expect(indexes[0]).toBe(1);
+    expect(indexes[indexes.length - 1]).toBe(5);
   });
 });
 
@@ -162,10 +227,10 @@ describe('sortItems tiebreaks', () => {
 });
 
 describe('makeTierFn degenerate inputs', () => {
-  it('returns mid for a single price and for all-equal prices', () => {
-    expect(makeTierFn([1.5])(1.5)).toBe('mid');
-    expect(makeTierFn([1.5, 1.5, 1.5])(1.2)).toBe('mid');
-    expect(makeTierFn([1.5, 1.5, 1.5])(1.9)).toBe('mid');
+  it('returns t3 for a single price and for all-equal prices', () => {
+    expect(makeTierFn([1.5])(1.5)).toBe('t3');
+    expect(makeTierFn([1.5, 1.5, 1.5])(1.2)).toBe('t3');
+    expect(makeTierFn([1.5, 1.5, 1.5])(1.9)).toBe('t3');
   });
 });
 
