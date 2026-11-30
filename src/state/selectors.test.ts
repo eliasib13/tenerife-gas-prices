@@ -74,11 +74,11 @@ describe('listItems', () => {
     expect(items).toHaveLength(2);
     expect(items.map((i) => i.station.id)).toEqual(['a', 'c']);
     expect(items[0]!.price).toBe(1.4);
-    expect(items[0]!.tier).toBe('cheap');
+    expect(items[0]!.tier).toBe('t1');
     expect(items[0]!.isCheapest).toBe(true);
     expect(items[0]!.openState).toBe('closed');
     expect(items[1]!.price).toBe(1.6);
-    expect(items[1]!.tier).toBe('expensive');
+    expect(items[1]!.tier).toBe('t5');
     expect(items[1]!.isCheapest).toBe(false);
     expect(items[1]!.openState).toBe('closed');
   });
@@ -151,16 +151,16 @@ describe('markerModels', () => {
   });
 
   it('maps id, lat, lon, label, tier, cheapest and selected', () => {
-    const items = [mk('a', 1.529, 'cheap', true), mk('b', 1.6, 'expensive', false)];
+    const items = [mk('a', 1.529, 't1', true), mk('b', 1.6, 't5', false)];
     const models = markerModels(items, 'b');
     expect(models).toEqual([
-      { id: 'a', lat: items[0]!.station.lat, lon: -16.5, label: formatPriceShort(1.529), tier: 'cheap', selected: false, cheapest: true },
-      { id: 'b', lat: items[1]!.station.lat, lon: -16.5, label: formatPriceShort(1.6), tier: 'expensive', selected: true, cheapest: false },
+      { id: 'a', lat: items[0]!.station.lat, lon: -16.5, label: formatPriceShort(1.529), tier: 't1', selected: false, cheapest: true },
+      { id: 'b', lat: items[1]!.station.lat, lon: -16.5, label: formatPriceShort(1.6), tier: 't5', selected: true, cheapest: false },
     ]);
   });
 
   it('selected is false everywhere when selectedId is null or unknown', () => {
-    const items = [mk('a', 1.5, 'mid', false)];
+    const items = [mk('a', 1.5, 't3', false)];
     expect(markerModels(items, null)[0]!.selected).toBe(false);
     expect(markerModels(items, 'zzz')[0]!.selected).toBe(false);
   });
@@ -220,7 +220,7 @@ describe('listItems with a search query', () => {
     const unfiltered = listItems(stateWith({ stations, fuel: 'g95' }));
     const onlyExpensive = listItems(stateWith({ stations, fuel: 'g95', query: 'cepsa' }));
     expect(onlyExpensive).toHaveLength(1);
-    expect(onlyExpensive[0]!.tier).toBe('expensive');
+    expect(onlyExpensive[0]!.tier).toBe('t5');
     expect(onlyExpensive[0]!.tier).toBe(unfiltered.find((i) => i.station.id === 'c')!.tier);
     expect(onlyExpensive[0]!.isCheapest).toBe(false);
   });
@@ -233,7 +233,7 @@ describe('listItems with a search query', () => {
     const items = listItems(stateWith({ stations, fuel: 'g95', query: 'shell' }));
     expect(items).toHaveLength(1);
     expect(items[0]!.station.id).toBe('a');
-    expect(items[0]!.tier).toBe('cheap');
+    expect(items[0]!.tier).toBe('t1');
     expect(items[0]!.isCheapest).toBe(true);
   });
 

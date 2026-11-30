@@ -6,7 +6,7 @@ import type { MarkerViewModel } from '../types';
 import { OSM_ATTRIBUTION } from './tileStyles';
 
 function vm(id: string, over: Partial<MarkerViewModel> = {}): MarkerViewModel {
-  return { id, lat: 28.1 + Number(id) * 0.01, lon: -16.7, label: '1,5' + id, tier: 'mid', selected: false, cheapest: false, ...over };
+  return { id, lat: 28.1 + Number(id) * 0.01, lon: -16.7, label: '1,5' + id, tier: 't3', selected: false, cheapest: false, ...over };
 }
 
 let div: HTMLDivElement;

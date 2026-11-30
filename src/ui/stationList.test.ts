@@ -14,7 +14,7 @@ function item(over: Partial<StationListItem> & { station?: ReturnType<typeof mak
     station: makeStation(),
     price: 1.529,
     distanceKm: 0.85,
-    tier: 'cheap',
+    tier: 't1',
     isCheapest: true,
     openState: 'open',
     favorite: false,
@@ -31,7 +31,7 @@ function twoItems(): StationListItem[] {
       station: makeStation({ id: 'b', brand: 'CEPSA', address: 'CALLE B', municipality: 'Arona' }),
       price: 1.7,
       distanceKm: 3.44,
-      tier: 'expensive',
+      tier: 't5',
       isCheapest: false,
       openState: 'closed',
     }),
@@ -113,13 +113,24 @@ describe('createStationList', () => {
     expect(t).toContain('850 m');
     expect(t).toContain(S.cheapest);
     expect(t).toContain(S.open);
-    expect(first.querySelector('.price--cheap')).not.toBeNull();
+    expect(first.querySelector('.price--t1')).not.toBeNull();
     const second = rows[1]!;
     expect(second.textContent).toContain('CEPSA');
     expect(second.textContent).not.toContain(S.cheapest);
     expect(second.textContent).toContain(S.closed);
     expect(second.textContent).toContain('3,4 km');
-    expect(second.querySelector('.price--expensive')).not.toBeNull();
+    expect(second.querySelector('.price--t5')).not.toBeNull();
+  });
+
+  it('renders the price class for each tier t1..t5', () => {
+    const tiers = ['t1', 't2', 't3', 't4', 't5'] as const;
+    for (const tier of tiers) {
+      const { c } = mount({ items: [item({ tier })] });
+      expect(c.el.querySelector(`.price--${tier}`)).not.toBeNull();
+      for (const other of tiers.filter((t) => t !== tier)) {
+        expect(c.el.querySelector(`.price--${other}`)).toBeNull();
+      }
+    }
   });
 
   it('empty brand -> unbranded; null distance -> no distance; unknown -> no badge', () => {
