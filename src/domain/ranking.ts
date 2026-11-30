@@ -3,15 +3,15 @@ import type { PriceTier, SortBy, StationListItem } from '../types';
 export function makeTierFn(prices: number[]): (price: number) => PriceTier {
   const sorted = [...prices].sort((a, b) => a - b);
   const n = sorted.length;
-  if (n === 0 || sorted[0] === sorted[n - 1]) {
-    return () => 'mid';
+  if (n <= 1 || sorted[0] === sorted[n - 1]) {
+    return () => 't3';
   }
-  const q1 = sorted[Math.floor((n - 1) / 3)] ?? 0;
-  const q2 = sorted[Math.floor((2 * (n - 1)) / 3)] ?? 0;
+  const tiers: PriceTier[] = ['t1', 't2', 't3', 't4', 't5'];
   return (price: number): PriceTier => {
-    if (price <= q1) return 'cheap';
-    if (price > q2) return 'expensive';
-    return 'mid';
+    let r = 0;
+    while (r < n && (sorted[r] as number) < price) r++;
+    const idx = n < 5 ? Math.round((4 * r) / (n - 1)) : Math.floor((5 * r) / n);
+    return tiers[Math.min(4, Math.max(0, idx))] as PriceTier;
   };
 }
 
