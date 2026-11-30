@@ -21,7 +21,7 @@ export interface Station {
 
 export interface StationsResult { stations: Station[]; sourceDate: Date | null; fetchedAt: Date; }
 
-export type PriceTier = 'cheap' | 'mid' | 'expensive';
+export type PriceTier = 't1' | 't2' | 't3' | 't4' | 't5';
 export type SortBy = 'distance' | 'price';
 export type ListScope = 'all' | 'favorites';
 export type FetchErrorKind = 'offline' | 'timeout' | 'http' | 'network' | 'invalid';
