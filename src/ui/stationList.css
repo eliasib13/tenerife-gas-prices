@@ -72,14 +72,18 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-/* Text tiers: all >= 4.5:1 on the sheet background. */
-.price--cheap { color: #17692f; }
-.price--mid { color: #8a5a00; }
-.price--expensive { color: #b3201d; }
+/* Text tiers t1..t5 (cheapest to dearest): all >= 4.5:1 on the sheet background. */
+.price--t1 { color: #1b5e20; }
+.price--t2 { color: #2e7d32; }
+.price--t3 { color: #8a6d00; }
+.price--t4 { color: #b35400; }
+.price--t5 { color: #c62828; }
 @media (prefers-color-scheme: dark) {
-  .price--cheap { color: #5fd58a; }
-  .price--mid { color: #f2b73b; }
-  .price--expensive { color: #ff8a85; }
+  .price--t1 { color: #6ee7a0; }
+  .price--t2 { color: #9be05a; }
+  .price--t3 { color: #ffd54f; }
+  .price--t4 { color: #ffa040; }
+  .price--t5 { color: #ff7a7a; }
 }
 .list-search { position: relative; margin-bottom: var(--space-2); }
 .list-search__input {
